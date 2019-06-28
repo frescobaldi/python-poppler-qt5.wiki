@@ -27,8 +27,8 @@ cp sipconfig.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
 cp sipdistutils.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
 ```
 
-Now we can install using pip within the virtualenv:
+Now we can install using pip within the virtualenv. As last (old) release available on PyPI cannot be built, we must install from git:
 
 ```
-pip install python-poppler-qt5
+pip install git+https://github.com/frescobaldi/python-poppler-qt5
 ```

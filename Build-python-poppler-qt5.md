@@ -21,7 +21,6 @@ We need a couple of files that are not provided by PyPI and are needed to be abl
 These files must be copied within the virtualenv:
 
 ```
-sudo dnf install python3-sip-devel
 cd /usr/lib64/python3.7/site-packages
 cp sipconfig.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
 cp sipdistutils.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/

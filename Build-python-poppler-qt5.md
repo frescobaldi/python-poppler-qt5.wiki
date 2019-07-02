@@ -1,9 +1,16 @@
-Notes on how to build `python-poppler-qt5` on Linux.
+Notes on how to build `python-poppler-qt5` on Linux and Windows.
+
+## Linux
+
 Tested on Fedora 30 in a virtualenv using python 3.7.3.
 
-Install system dependencies:
+Install the dependencies for Fedora and other RPM-based distros:
 
     sudo dnf install python3-devel python3-qt5-devel python3-pyqt5-sip python3-sip-devel qt5-qtbase-devel
+
+Install the dependencies for Debian and derivatives:
+
+    sudo apt install ...
 
 Add qmake to your PATH by adding this line in `~/.bashrc`:
 
@@ -17,8 +24,8 @@ python3 -m venv ~/.local/venv/frescobaldi
 source ~/.local/venv/frescobaldi/bin/activate
 ```
 
-We need a couple of files that are not provided by PyPI and are needed to be able to build this package.
-These files must be copied within the virtualenv:
+In order to build, we need a couple of files that are not present in any PyPI package.
+These files are provided by `python3-sip-devel` and must be copied within the virtualenv:
 
 ```
 cd /usr/lib64/python3.7/site-packages
@@ -31,3 +38,17 @@ Now we can install using pip within the virtualenv. As last (old) release availa
 ```
 pip install git+https://github.com/frescobaldi/python-poppler-qt5
 ```
+
+
+## Windows
+
+If you use Windows or Mac, you can manually download the files from the [4.19 branch of usptream repository](https://www.riverbankcomputing.com/hg/sip/file/345665372f96). These are the direct links:
+
+```
+https://www.riverbankcomputing.com/hg/sip/raw-file/79f89221765d/sipdistutils.py
+
+```
+
+These files should be copied in the correct Windows path, e.g. `AppData\Roaming\Python\Python37\site-packages`, or any virtualenv you might have created.
+
+TO BE COMPLETED

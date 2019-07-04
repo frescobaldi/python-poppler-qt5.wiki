@@ -24,7 +24,11 @@ python3 -m venv ~/.local/venv/frescobaldi
 source ~/.local/venv/frescobaldi/bin/activate
 ```
 
-In order to build, we need a couple of files that are not present in any PyPI package.
+Let's install the dependencies:
+
+    pip install sip PyQt5 PyQt5-sip
+
+In order to build python-poppler-qt5, we need a couple of files that are not present in any PyPI package.
 These files are provided by `python3-sip-devel` and must be copied within the virtualenv:
 
 ```
@@ -33,10 +37,30 @@ cp sipconfig.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
 cp sipdistutils.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
 ```
 
-Now we can install using pip within the virtualenv. As last (old) release available on PyPI cannot be built, we must install from git:
+Now we can install it using pip within the virtualenv. As last (old) release available on PyPI cannot be built, we must install from git:
 
 ```
 pip install git+https://github.com/frescobaldi/python-poppler-qt5
+```
+
+These are the python modules installed in the virtualenv:
+
+```
+$ pip freeze
+PyQt5==5.12.3
+PyQt5-sip==4.19.14
+python-poppler-qt5==0.24.2
+sip==4.19.8
+```
+
+
+**TODO** - it's not working yet, here's the error message:
+
+```
+>>> import popplerqt5
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ImportError: /lib64/libQt5Core.so.5: version `Qt_5_PRIVATE_API' not found (required by /home/fede/.local/venv/frescobaldi/lib64/python3.7/site-packages/PyQt5/QtCore.so)
 ```
 
 

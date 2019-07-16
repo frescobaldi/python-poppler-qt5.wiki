@@ -6,7 +6,9 @@ Tested on Fedora 30 in a virtualenv using python 3.7.3.
 
 Install the dependencies for Fedora and other RPM-based distros:
 
-    sudo dnf install python3-devel python3-qt5-devel python3-pyqt5-sip python3-sip-devel qt5-qtbase-devel
+    sudo dnf install poppler-devel poppler-qt5-devel \
+    python3-devel python3-pyqt5-sip python3-sip-devel \
+    python3-qt5-devel qt5-qtbase-devel
 
 Install the dependencies for Debian and derivatives:
 

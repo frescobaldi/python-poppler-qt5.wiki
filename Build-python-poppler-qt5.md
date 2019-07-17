@@ -1,60 +1,86 @@
-Notes on how to build `python-poppler-qt5` on Linux and Windows.
+# How to build wheels of `python-poppler-qt5`
+
+`python-poppler-qt5` is not a pure python module. As it must be compiled for each os and architecture, installing it via pip from source is problematic (even on Linux if you try to `pip install ...` *within a virtualenv*, because some required files are available only outside the virtualenv).
+
+That's why we need wheels.
 
 ## Linux
 
-Tested on Fedora 30 in a virtualenv using python 3.7.3.
+In order to be able to upload wheels to PyPI with the `manylinux` tag, we must build the wheel using a not too recent linux distro, as we want to create binaries which can be run on as many computers as possible.
+We cannot use thw manylinux2010 container, as it has a too old distro (CentOS 6), which doesn't have Qt5 packages we need for building. So we'll use the CentOS 7 container and then customize it.
 
-Install the dependencies for Fedora and other RPM-based distros:
+I won't use Docker but Podman, easier to use as it doesn't need root privileges and doesn't run as a service.
+Let's download the image and enter the container:
 
-    sudo dnf install poppler-devel poppler-qt5-devel \
+    podman pull centos
+    podman run -it centos bash
+
+> **Note: from now on all the commands you see are run as root within the CentOS container.**
+
+Let's update the system and install some packages we might need later:
+
+    yum upgrade
+    yum install -y git nano wget which
+
+Install the dependencies needed to build python-poppler-qt5:
+
+    yum install poppler-devel poppler-qt5-devel \
     python3-devel python3-pyqt5-sip python3-sip-devel \
     python3-qt5-devel qt5-qtbase-devel
 
-Install the dependencies for Debian and derivatives:
-
-    sudo apt install ...
-
-Add qmake to your PATH by adding this line in `~/.bashrc`:
+Add qmake to your PATH by adding this line in `/root/.bashrc`:
 
     export PATH=/usr/lib64/qt5/bin/:"${PATH}"
 
-Create the virtualenv:
+Reload the file and check the PATH is correct:
+
+    source /root/.bashrc
+    echo $PATH
+    qmake --version
+
+CentOS comes with python2 only by default. In order to install python3 we must enable an extra repository:
+
+    yum install -y centos-release-scl
+
+List all the available python3 installations with `yum list rh-python3[0-9]`. It currently shows 3.4, 3.5 and 3.6.
+Let's install the latest:
+
+    yum install -y rh-python36
+
+python3 is not available yet. We must launch a new bash with this command:
+
+    scl enable rh-python36 bash
+
+`python -V` will now return 3.6.x. More information in [this article](https://linuxize.com/post/how-to-install-python-3-on-centos-7/).
+
+Let's install the PyPI packages we need to build the wheel:
+
+    pip install wheel auditwheel
+
+There's a problem with current [SIP 4.x distributed on PyPI](https://pypi.org/project/SIP/), because it's not shipping some required .py files, see [issue 14](https://github.com/frescobaldi/python-poppler-qt5/issues/14). Should be fixed from version 5.
+The workaround is either installing the `python3-sip-devel` system package (not available in CentOS) or building sip from source:
 
 ```
-mkdir ~/.local/venv
-python3 -m venv ~/.local/venv/frescobaldi
-source ~/.local/venv/frescobaldi/bin/activate
+wget https://sourceforge.net/projects/pyqt/files/sip/sip-4.19.3/sip-4.19.3.tar.gz
+tar zxvf sip-4.19.3.tar.gz
+cd sip-4.19.3
+python configure.py
+make
+make install
 ```
 
-Let's install the dependencies:
-
-    pip install sip PyQt5 PyQt5-sip
-
-In order to build python-poppler-qt5, we need a couple of files that are not present in any PyPI package.
-These files are provided by `python3-sip-devel` and must be copied within the virtualenv:
+It's now time to build the wheel:
 
 ```
-cd /usr/lib64/python3.7/site-packages
-cp sipconfig.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
-cp sipdistutils.py ~/.local/venv/frescobaldi/lib/python3.7/site-packages/
+git clone https://github.com/frescobaldi/python-poppler-qt5.git
+cd python-poppler-qt5
+python setup.py bdist_wheel
 ```
 
-Now we can install it using pip within the virtualenv. As last (old) release available on PyPI cannot be built, we must install from git:
+Let's open a python terminal and see if we can import the popplerqt5 module:
 
-```
-pip install git+https://github.com/frescobaldi/python-poppler-qt5
-```
-
-These are the python modules installed in the virtualenv:
-
-```
-$ pip freeze
-PyQt5==5.12.3
-PyQt5-sip==4.19.14
-python-poppler-qt5==0.24.2
-sip==4.19.8
-```
-
+    python
+    >>> import popplerqt5
 
 **TODO** - it's not working yet, here's the error message:
 
@@ -68,7 +94,7 @@ ImportError: /lib64/libQt5Core.so.5: version `Qt_5_PRIVATE_API' not found (requi
 
 ## Windows
 
-If you use Windows or Mac, you can manually download the files from the [4.19 branch of usptream repository](https://www.riverbankcomputing.com/hg/sip/file/345665372f96). These are the direct links:
+If you use Windows, you can manually download the files from the [4.19 branch of usptream repository](https://www.riverbankcomputing.com/hg/sip/file/345665372f96). These are the direct links:
 
 ```
 https://www.riverbankcomputing.com/hg/sip/raw-file/79f89221765d/sipdistutils.py

@@ -7,7 +7,7 @@ That's why we need wheels.
 ## Linux
 
 In order to be able to upload wheels to PyPI with the `manylinux` tag, we must build the wheel using a not too recent linux distro, as we want to create binaries which can be run on as many computers as possible.
-We cannot use thw manylinux2010 container, as it has a too old distro (CentOS 6), which doesn't have Qt5 packages we need for building. So we'll use the CentOS 7 container and then customize it.
+We cannot use the manylinux2010 container, as it has a too old distro (CentOS 6), which doesn't have Qt5 packages we need for building. So we'll use the CentOS 7 container and then customize it.
 
 I won't use Docker but Podman, easier to use as it doesn't need root privileges and doesn't run as a service.
 Let's download the image and enter the container:
@@ -17,16 +17,16 @@ Let's download the image and enter the container:
 
 > **Note: from now on all the commands you see are run as root within the CentOS container.**
 
-Let's update the system and install some packages we might need later:
+Let's update the system and install some packages we'll need later:
 
     yum upgrade
-    yum install -y git nano wget which
+    yum install -y gcc gcc-c++ git make nano wget which
 
 Install the dependencies needed to build python-poppler-qt5:
 
-    yum install poppler-devel poppler-qt5-devel \
-    python3-devel python3-pyqt5-sip python3-sip-devel \
-    python3-qt5-devel qt5-qtbase-devel
+    yum install -y poppler-devel qt5-qtbase-devel
+
+poppler-qt5-devel is not available in CentOS (see below).
 
 Add qmake to your PATH by adding this line in `/root/.bashrc`:
 
@@ -55,15 +55,15 @@ python3 is not available yet. We must launch a new bash with this command:
 
 Let's install the PyPI packages we need to build the wheel:
 
-    pip install wheel auditwheel
+    pip install wheel auditwheel PyQt5
 
 There's a problem with current [SIP 4.x distributed on PyPI](https://pypi.org/project/SIP/), because it's not shipping some required .py files, see [issue 14](https://github.com/frescobaldi/python-poppler-qt5/issues/14). Should be fixed from version 5.
 The workaround is either installing the `python3-sip-devel` system package (not available in CentOS) or building sip from source:
 
 ```
-wget https://sourceforge.net/projects/pyqt/files/sip/sip-4.19.3/sip-4.19.3.tar.gz
-tar zxvf sip-4.19.3.tar.gz
-cd sip-4.19.3
+wget https://sourceforge.net/projects/pyqt/files/sip/sip-4.19.8/sip-4.19.8.tar.gz
+tar zxvf sip-4.19.8.tar.gz
+cd sip-4.19.8
 python configure.py
 make
 make install
@@ -77,19 +77,23 @@ cd python-poppler-qt5
 python setup.py bdist_wheel
 ```
 
+We have a problem: `poppler-qt5-devel` is [not packaged in CentOS](https://pkgs.org/download/poppler-qt5). There's only `poppler-qt`, which is a Qt4 wrapper for poppler.
+That's why we get this error:
+
+```
+# python setup.py bdist_wheel
+Package poppler-qt5 was not found in the pkg-config search path.
+Perhaps you should add the directory containing `poppler-qt5.pc'
+to the PKG_CONFIG_PATH environment variable
+No package 'poppler-qt5' found
+```
+
+.....
+
 Let's open a python terminal and see if we can import the popplerqt5 module:
 
     python
     >>> import popplerqt5
-
-**TODO** - it's not working yet, here's the error message:
-
-```
->>> import popplerqt5
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ImportError: /lib64/libQt5Core.so.5: version `Qt_5_PRIVATE_API' not found (required by /home/fede/.local/venv/frescobaldi/lib64/python3.7/site-packages/PyQt5/QtCore.so)
-```
 
 
 ## Windows

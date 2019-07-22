@@ -1,19 +1,20 @@
-# How to build wheels of `python-poppler-qt5`
-
 `python-poppler-qt5` is not a pure python module. As it must be compiled for each os and architecture, installing it via pip from source is problematic (even on Linux if you try to `pip install ...` *within a virtualenv*, because some required files are available only outside the virtualenv).
 
 That's why we need wheels.
 
-## Linux
-
 In order to be able to upload wheels to PyPI with the `manylinux` tag, we must build the wheel using a not too recent linux distro, as we want to create binaries which can be run on as many computers as possible.
-We cannot use the manylinux2010 container, as it has a too old distro (CentOS 6), which doesn't have Qt5 packages we need for building. So we'll use the CentOS 7 container and then customize it.
+We cannot use the manylinux2010 container, as it has a too old distro (CentOS 6), which doesn't have Qt5 packages we need for building. So we'll use the **CentOS 7** and then customize it.
 
 I won't use Docker but Podman, easier to use as it doesn't need root privileges and doesn't run as a service.
 Let's download the image and enter the container:
 
     podman pull centos
-    podman run -it centos bash
+    podman images
+    podman run --name centos7 -it IMAGE_ID bash
+
+After quitting the container you can start it again with:
+
+    podman start -l
 
 > **Note: from now on all the commands you see are run as root within the CentOS container.**
 
@@ -88,23 +89,10 @@ to the PKG_CONFIG_PATH environment variable
 No package 'poppler-qt5' found
 ```
 
-.....
+TO BE COMPLETED
 
 Let's open a python terminal and see if we can import the popplerqt5 module:
 
     python
     >>> import popplerqt5
-
-
-## Windows
-
-If you use Windows, you can manually download the files from the [4.19 branch of usptream repository](https://www.riverbankcomputing.com/hg/sip/file/345665372f96). These are the direct links:
-
 ```
-https://www.riverbankcomputing.com/hg/sip/raw-file/79f89221765d/sipdistutils.py
-
-```
-
-These files should be copied in the correct Windows path, e.g. `AppData\Roaming\Python\Python37\site-packages`, or any virtualenv you might have created.
-
-TO BE COMPLETED

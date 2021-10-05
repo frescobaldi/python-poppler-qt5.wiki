@@ -15,6 +15,13 @@ Temporarily add `qmake` binary path to the PATH variable:
 
 NOTE: `qt6-qtbase-devel` package contains `/usr/bin/qmake`, so this won't be needed in Qt6.
 
+Clone the repository and enter the directory:
+
+```
+git clone git@github.com:frescobaldi/python-poppler-qt5.git
+cd python-poppler-qt5
+```
+
 Build and install:
 
 ```

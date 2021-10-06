@@ -11,7 +11,7 @@ sudo dnf install poppler-qt5-devel sip-devel python3-sip-devel python3-qt5-devel
 Install the dependencies on Ubuntu (tested on Ubuntu 20.04):
 
 ```
-sudo apt install libpoppler-qt5-dev python3-sip-dev python3-pyqt5 qtbase5-dev pyqt5-dev
+sudo apt install libpoppler-qt5-dev python3-sip-dev python3-pyqt5 qtbase5-dev pyqt5-dev pkg-config
 ```
 
 Check if `qmake` is in the PATH:
